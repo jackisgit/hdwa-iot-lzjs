@@ -43,7 +43,6 @@
     </properties>
 
     <build>
-        <finalName>${filName}</finalName>
         <plugins>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
@@ -175,12 +174,6 @@
             <id>xiamen_jimei</id>
             <properties>
                 <profiles.active>xiamen_jimei</profiles.active>
-            </properties>
-        </profile>
-        <profile>
-            <id>zhangzhou_taishang</id>
-            <properties>
-                <profiles.active>zhangzhou_taishang</profiles.active>
             </properties>
         </profile>
     </profiles>
