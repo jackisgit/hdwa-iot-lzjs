@@ -169,14 +169,14 @@ public class LyCalculateDevice extends BaseDevice {
      * @program:
      * @description: 冷站上一小时累计能耗
      */
-    private String energyConsumptionLastHour(List<LyCalculateDto> lyCalculateDto){
+    private void energyConsumptionLastHour(List<LyCalculateDto> lyCalculateDto){
         List<LyCalculateDto> shangyixiaoshinenghaoList = lyCalculateDto
                 .stream()
                 .filter(dto -> dto.getParamName().equals("wD_shangyixiaoshinenghao"))
                 .collect(Collectors.toList());
         //查出所有配置wD_shangyixiaoshinenghao的点位累计和就是累计耗电量
         BigDecimal result = new BigDecimal("0.00");
-//        shangyixiaoshinenghaoList.forEach(shangyixiaoshinenghao->{
+        if (!CollectionUtils.isEmpty(shangyixiaoshinenghaoList)){
             for (LyCalculateDto shangyixiaoshinenghao: shangyixiaoshinenghaoList) {
                 DeviceMessage deviceMessage = deviceEqIdParamMap.get(shangyixiaoshinenghao.getEqId() + "_" + shangyixiaoshinenghao.getParamName());
                 if (deviceMessage != null) {
@@ -184,16 +184,18 @@ public class LyCalculateDevice extends BaseDevice {
                     result = result.add(bd);
                 }
             }
-        List<DeviceMessage> deviceMessagesList = deviceParamListMap.get("LZJS_wD_lengyuanshangyixiaoshinenghao");
-        if (!CollectionUtils.isEmpty(deviceMessagesList)){
-            for (DeviceMessage deviceMessage : deviceMessagesList){
-                deviceMessage.setValue(result.toString());
-                deviceMessage.setUpdateTime(ConvertUtil.getNowDateTime("yyyyMMddHHmmss"));
-                sendMessage(deviceMessage);
-                logger.info("发送冷站上一小时累计能耗"+deviceMessage.getEqId()+"_"+deviceMessage.getParamId()+"值为："+result);
+            List<DeviceMessage> deviceMessagesList = deviceParamListMap.get("LZJS_wD_lengyuanshangyixiaoshinenghao");
+            if (!CollectionUtils.isEmpty(deviceMessagesList)){
+                for (DeviceMessage deviceMessage : deviceMessagesList){
+                    deviceMessage.setValue(result.toString());
+                    deviceMessage.setUpdateTime(ConvertUtil.getNowDateTime("yyyyMMddHHmmss"));
+                    sendMessage(deviceMessage);
+                    logger.info("发送冷站上一小时累计能耗"+deviceMessage.getEqId()+"_"+deviceMessage.getParamId()+"值为："+result);
+                }
             }
+        }else {
+            logger.info("子系统已提供该点位");
         }
-        return result.toString();
     }
 
     /***
@@ -208,25 +210,26 @@ public class LyCalculateDevice extends BaseDevice {
                 .collect(Collectors.toList());
         //查出所有配置elecConsumPList的点位累计和就是冷机准点有功功率
         BigDecimal result = new BigDecimal("0.00");
-        for (LyCalculateDto elecConsumP: elecConsumPList){
-            DeviceMessage deviceMessage = deviceEqIdParamMap.get(elecConsumP.getEqId() +"_"+ elecConsumP.getParamName());
-            if (deviceMessage != null){
-                BigDecimal bd = new BigDecimal(getRedisValue(deviceMessage)).setScale(2, BigDecimal.ROUND_HALF_UP);;
-                logger.info("{}的设备ID为： {},有功功率为： {}", elecConsumP.getName(), elecConsumP.getEqId() ,bd);
+        for (LyCalculateDto elecConsumP : elecConsumPList) {
+            DeviceMessage deviceMessage = deviceEqIdParamMap.get(elecConsumP.getEqId() + "_" + elecConsumP.getParamName());
+            if (deviceMessage != null) {
+                BigDecimal bd = new BigDecimal(getRedisValue(deviceMessage)).setScale(2, BigDecimal.ROUND_HALF_UP);
+                logger.info("{}的设备ID为： {},有功功率为： {}", elecConsumP.getName(), elecConsumP.getEqId(), bd);
                 result = result.add(bd);
             }
         }
-        BigDecimal powerConsumption = new BigDecimal(coolingCapacityValue).setScale(2, BigDecimal.ROUND_HALF_UP);;
-        result = result.compareTo(BigDecimal.ZERO) == 0? result :powerConsumption.divide(result,BigDecimal.ROUND_HALF_UP);
+        BigDecimal powerConsumption = new BigDecimal(coolingCapacityValue).setScale(2, BigDecimal.ROUND_HALF_UP);
+        result = result.compareTo(BigDecimal.ZERO) == 0 ? result : powerConsumption.divide(result, BigDecimal.ROUND_HALF_UP);
         List<DeviceMessage> deviceMessagesList = deviceParamListMap.get("LZJS_cOP");
-        if (!CollectionUtils.isEmpty(deviceMessagesList)){
-            for (DeviceMessage deviceMessage : deviceMessagesList){
+        if (!CollectionUtils.isEmpty(deviceMessagesList)) {
+            for (DeviceMessage deviceMessage : deviceMessagesList) {
                 deviceMessage.setValue(result.toString());
                 deviceMessage.setUpdateTime(ConvertUtil.getNowDateTime("yyyyMMddHHmmss"));
                 sendMessage(deviceMessage);
-                logger.info("发送冷机组COP"+deviceMessage.getEqId()+"_"+deviceMessage.getParamId()+"值为："+result);
+                logger.info("发送冷机组COP" + deviceMessage.getEqId() + "_" + deviceMessage.getParamId() + "值为：" + result);
             }
         }
+
     }
     /***
      * @program:
@@ -239,11 +242,12 @@ public class LyCalculateDevice extends BaseDevice {
                 .collect(Collectors.toList());
         //查出所有配置elecConsumPList的点位累计和就是冷机准点有功功率
         BigDecimal result = new BigDecimal("0.00");
-        for (LyCalculateDto elecConsumP: elecConsumPList){
-            DeviceMessage deviceMessage = deviceEqIdParamMap.get(elecConsumP.getEqId() +"_"+ elecConsumP.getParamName());
-            if (deviceMessage != null){
-                BigDecimal bd = new BigDecimal(getRedisValue(deviceMessage)).setScale(2, BigDecimal.ROUND_HALF_UP);;
-                logger.info("{}的设备ID为： {},有功功率为： {}", elecConsumP.getName(), elecConsumP.getEqId() ,bd);
+        for (LyCalculateDto elecConsumP : elecConsumPList) {
+            DeviceMessage deviceMessage = deviceEqIdParamMap.get(elecConsumP.getEqId() + "_" + elecConsumP.getParamName());
+            if (deviceMessage != null) {
+                BigDecimal bd = new BigDecimal(getRedisValue(deviceMessage)).setScale(2, BigDecimal.ROUND_HALF_UP);
+                ;
+                logger.info("{}的设备ID为： {},有功功率为： {}", elecConsumP.getName(), elecConsumP.getEqId(), bd);
                 result = result.add(bd);
             }
         }
