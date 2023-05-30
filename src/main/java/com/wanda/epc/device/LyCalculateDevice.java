@@ -45,12 +45,6 @@ public class LyCalculateDevice extends BaseDevice {
     @Value("${epc.gcId}")
     private String gcId;
 
-    @Value("${epc.gatewayId1}")
-    private String gatewayId1;
-
-    @Value("${epc.gatewayId2}")
-    private String gatewayId2;
-
     @Autowired
     CommonDevice commonDevice;
 
@@ -81,11 +75,9 @@ public class LyCalculateDevice extends BaseDevice {
 
     @PostConstruct
     public void redisRun() {
-        Set<String> baKeys = redisUtil.scan("data.Pj" + gcId + "." + gatewayId1 + ".*");
-        Set<String> bpdKeys = redisUtil.scan("data.Pj" + gcId + "." + gatewayId2 + ".*");
-        baKeys.addAll(bpdKeys);
-        if (!CollectionUtils.isEmpty(baKeys)) {
-            for (String key : baKeys) {
+        Set<String> keys = redisUtil.scan("data.Pj" + gcId + ".*");
+        if (!CollectionUtils.isEmpty(keys)) {
+            for (String key : keys) {
                 DeviceMessage deviceMessage = JSON.parseObject(JSON.toJSONString(redisUtil.get(key)), DeviceMessage.class);
                 if (StringUtils.isNotEmpty(deviceMessage.getEqId()) &&StringUtils.isNotEmpty(deviceMessage.getParamName())){
                     String eqIdParam = deviceMessage.getEqId()+"_"+deviceMessage.getParamName();
