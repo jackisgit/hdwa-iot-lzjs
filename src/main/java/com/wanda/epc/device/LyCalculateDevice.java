@@ -144,7 +144,7 @@ public class LyCalculateDevice extends BaseDevice {
                     deviceMessage.setValue(result.toString());
                     deviceMessage.setUpdateTime(ConvertUtil.getNowDateTime("yyyyMMddHHmmss"));
                     sendMessage(deviceMessage);
-                    logger.info("发送冷站瞬时总供冷量数据"+deviceMessage.getEqId()+"_"+deviceMessage.getParamId()+"值为："+result);
+                    logger.info("-----（计算）冷站瞬时总供冷量数据: "+deviceMessage.getEqId()+"_"+deviceMessage.getParamId()+"值为："+result);
                 }
             }
         }else {
@@ -152,6 +152,7 @@ public class LyCalculateDevice extends BaseDevice {
             if (deviceMessageChillWaterFlow != null){
                 result = new BigDecimal(getRedisValue(deviceMessageChillWaterFlow)).setScale(2, BigDecimal.ROUND_HALF_UP);;
             }
+            logger.info("-----(子系统提供)冷站瞬时总供冷量数据: "+deviceMessageChillWaterFlow.getEqId()+"_"+deviceMessageChillWaterFlow.getParamId()+"值为："+result);
         }
         return result.toString();
     }
@@ -182,11 +183,11 @@ public class LyCalculateDevice extends BaseDevice {
                     deviceMessage.setValue(result.toString());
                     deviceMessage.setUpdateTime(ConvertUtil.getNowDateTime("yyyyMMddHHmmss"));
                     sendMessage(deviceMessage);
-                    logger.info("发送冷站上一小时累计能耗"+deviceMessage.getEqId()+"_"+deviceMessage.getParamId()+"值为："+result);
+                    logger.info("-----（计算）冷站上一小时累计能耗: "+deviceMessage.getEqId()+"_"+deviceMessage.getParamId()+"值为："+result);
                 }
             }
         }else {
-            logger.info("子系统已提供该点位");
+            logger.info("-----子系统已提供上一小时累计能耗");
         }
     }
 
@@ -206,10 +207,11 @@ public class LyCalculateDevice extends BaseDevice {
             DeviceMessage deviceMessage = deviceEqIdParamMap.get(elecConsumP.getEqId() + "_" + elecConsumP.getParamName());
             if (deviceMessage != null) {
                 BigDecimal bd = new BigDecimal(getRedisValue(deviceMessage)).setScale(2, BigDecimal.ROUND_HALF_UP);
-                logger.info("{}的设备ID为： {},有功功率为： {}", elecConsumP.getName(), elecConsumP.getEqId(), bd);
+//                logger.info("{}的设备ID为： {},有功功率为： {}", elecConsumP.getName(), elecConsumP.getEqId(), bd);
                 result = result.add(bd);
             }
         }
+        logger.info("-----（计算）冷机准点有功功率的值"+result);
         BigDecimal powerConsumption = new BigDecimal(coolingCapacityValue).setScale(2, BigDecimal.ROUND_HALF_UP);
         result = result.compareTo(BigDecimal.ZERO) == 0 ? result : powerConsumption.divide(result, BigDecimal.ROUND_HALF_UP);
         List<DeviceMessage> deviceMessagesList = deviceParamListMap.get("LZJS_cOP");
@@ -218,7 +220,7 @@ public class LyCalculateDevice extends BaseDevice {
                 deviceMessage.setValue(result.toString());
                 deviceMessage.setUpdateTime(ConvertUtil.getNowDateTime("yyyyMMddHHmmss"));
                 sendMessage(deviceMessage);
-                logger.info("发送冷机组COP" + deviceMessage.getEqId() + "_" + deviceMessage.getParamId() + "值为：" + result);
+                logger.info("-----冷机组COP: " + deviceMessage.getEqId() + "_" + deviceMessage.getParamId() + "值为：" + result);
             }
         }
 
@@ -238,11 +240,11 @@ public class LyCalculateDevice extends BaseDevice {
             DeviceMessage deviceMessage = deviceEqIdParamMap.get(elecConsumP.getEqId() + "_" + elecConsumP.getParamName());
             if (deviceMessage != null) {
                 BigDecimal bd = new BigDecimal(getRedisValue(deviceMessage)).setScale(2, BigDecimal.ROUND_HALF_UP);
-                ;
-                logger.info("{}的设备ID为： {},有功功率为： {}", elecConsumP.getName(), elecConsumP.getEqId(), bd);
+//                logger.info("{}的设备ID为： {},有功功率为： {}", elecConsumP.getName(), elecConsumP.getEqId(), bd);
                 result = result.add(bd);
             }
         }
+        logger.info("-----（计算）冷站的准点有功功率的值"+result);
         BigDecimal powerConsumption = new BigDecimal(coolingCapacityValue).setScale(2, BigDecimal.ROUND_HALF_UP);;
         result = result.compareTo(BigDecimal.ZERO) == 0? result :powerConsumption.divide(result,BigDecimal.ROUND_HALF_UP);
         List<DeviceMessage> deviceMessagesList = deviceParamListMap.get("LZJS_sysCOP");
@@ -251,7 +253,7 @@ public class LyCalculateDevice extends BaseDevice {
                 deviceMessage.setValue(result.toString());
                 deviceMessage.setUpdateTime(ConvertUtil.getNowDateTime("yyyyMMddHHmmss"));
                 sendMessage(deviceMessage);
-                logger.info("发送冷站COP"+deviceMessage.getEqId()+"_"+deviceMessage.getParamId()+"值为："+result);
+                logger.info("-----发送冷站COP"+deviceMessage.getEqId()+"_"+deviceMessage.getParamId()+"值为："+result);
             }
         }
     }

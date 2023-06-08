@@ -9,6 +9,7 @@
     </parent>
 
     <artifactId>iot_epc_lzjs</artifactId>
+    <version>1.0.1-R20230607</version>    <!--    大的版本升级修改第一位;大的bug修复-修改第二位;小的bug修复修改第三位;-->
 
     <dependencies>
         <dependency>
@@ -46,10 +47,5 @@
             <artifactId>spring-boot-starter-jdbc</artifactId>
         </dependency>
     </dependencies>
-
-
-    <build>
-        <finalName>IEPC_LZJS</finalName>
-    </build>
 
 </project>
