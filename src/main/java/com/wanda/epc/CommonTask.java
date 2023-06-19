@@ -1,6 +1,7 @@
 package com.wanda.epc;
 
-import com.wanda.epc.device.LyCalculateDevice;
+import com.wanda.epc.device.BhLyCalculateDevice;
+import com.wanda.epc.device.DsyLyCalculateDevice;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.scheduling.annotation.EnableScheduling;
@@ -17,12 +18,22 @@ import org.springframework.scheduling.annotation.Scheduled;
 public class CommonTask {
 
     @Autowired
-    LyCalculateDevice lyCalculateDevice;
+    BhLyCalculateDevice bhlyCalculateDevice;
 
-    @Scheduled(cron = "0 */1 * * * ?")
-    public boolean processData() throws Exception {
-        lyCalculateDevice.processData();
+    @Autowired
+    DsyLyCalculateDevice dsylyCalculateDevice;
+
+
+    @Scheduled(cron = "0 */3 * * * ?")
+    public boolean processDataBh() throws Exception {
+        bhlyCalculateDevice.processData();
         return true;
     }
 
+
+    @Scheduled(cron = "0 */3 * * * ?")
+    public boolean processDataDsy() throws Exception {
+        dsylyCalculateDevice.processData();
+        return true;
+    }
 }

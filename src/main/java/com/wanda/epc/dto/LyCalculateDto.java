@@ -29,5 +29,10 @@ public class LyCalculateDto {
 
     private String paramName;
 
+    /**
+     * 业态（大商业 1 冷源 2）
+     */
+    private Integer businessFormat;
+
 
 }
