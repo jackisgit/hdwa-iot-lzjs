@@ -150,7 +150,7 @@ public class BhLyCalculateDevice extends BaseDevice {
                     deviceMessage.setValue(result.toString());
                     deviceMessage.setUpdateTime(ConvertUtil.getNowDateTime("yyyyMMddHHmmss"));
                     sendMessage(deviceMessage);
-                    logger.info("百货-----------------------------（计算）冷站瞬时总供冷量数据: "+deviceMessage.getEqId()+"_"+deviceMessage.getParamId()+"值为："+result);
+                    logger.info("百货-----------------------------（计算后）冷站瞬时总供冷量数据: "+deviceMessage.getEqId()+"_"+deviceMessage.getParamId()+"值为："+result);
                 }
             }
         }else {
@@ -190,7 +190,7 @@ public class BhLyCalculateDevice extends BaseDevice {
                     deviceMessage.setValue(result.toString());
                     deviceMessage.setUpdateTime(ConvertUtil.getNowDateTime("yyyyMMddHHmmss"));
                     sendMessage(deviceMessage);
-                    logger.info("百货-----------------------------（计算）冷站上一小时累计能耗: "+deviceMessage.getEqId()+"_"+deviceMessage.getParamId()+"值为："+result);
+                    logger.info("百货-----------------------------（计算后）冷站上一小时累计能耗: "+deviceMessage.getEqId()+"_"+deviceMessage.getParamId()+"值为："+result);
                 }
             }
         }else {

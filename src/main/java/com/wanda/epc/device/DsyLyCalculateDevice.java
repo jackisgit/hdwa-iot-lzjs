@@ -17,7 +17,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import javax.annotation.PostConstruct;
 import java.math.BigDecimal;
-import java.sql.Wrapper;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -104,60 +103,65 @@ public class DsyLyCalculateDevice extends BaseDevice {
                 .filter(dto -> dto.getParamName().equals("coolP"))
                 .findFirst()
                 .orElse(null);
-        if (coolP == null){
-            LyCalculateDto chillWaterFlow = lyCalculateDto
-                    .stream()
-                    .filter(dto -> dto.getParamName().equals("chillWaterFlow"))
-                    .findFirst()
-                    .orElse(null);
-            LyCalculateDto chillWaterMainReturnTemp = lyCalculateDto
-                    .stream()
-                    .filter(dto -> dto.getParamName().equals("chillWaterMainReturnTemp"))
-                    .findFirst()
-                    .orElse(null);;
-            LyCalculateDto chillWaterMainSupplyTemp = lyCalculateDto
-                    .stream()
-                    .filter(dto -> dto.getParamName().equals("chillWaterMainSupplyTemp"))
-                    .findFirst()
-                    .orElse(null);;
-            //子系统提供冷机上一小时供冷量，直接取值
-            //如果不存在进行运算  冷站瞬时总供冷量(KW)=冷冻水总管流量chillWaterFlow *（冷冻水回水总管温度chillWaterMainReturnTemp -冷冻水供水总管温度chillWaterMainSupplyTemp ）*4.2/3.6
-            BigDecimal chillWaterFlowValue = new BigDecimal("0.00");
-            BigDecimal chillWaterMainReturnTempValue = new BigDecimal("0.00");
-            BigDecimal chillWaterMainSupplyTempValue = new BigDecimal("0.00");
-            BigDecimal bd1 = new BigDecimal("4.2");
-            BigDecimal bd2 = new BigDecimal("3.6");
-            DeviceMessage deviceMessageChillWaterFlow = deviceEqIdParamMap.get(chillWaterFlow.getEqId() + "_" + chillWaterFlow.getParamName());
-            if (deviceMessageChillWaterFlow != null){
-                chillWaterFlowValue = new BigDecimal(getRedisValue(deviceMessageChillWaterFlow)).setScale(2, BigDecimal.ROUND_HALF_UP);;
-            }
-            DeviceMessage deviceMessageChillWaterMainReturnTemp = deviceEqIdParamMap.get(chillWaterMainReturnTemp.getEqId() + "_" + chillWaterMainReturnTemp.getParamName());
-            if (deviceMessageChillWaterMainReturnTemp != null){
-                chillWaterMainReturnTempValue = new BigDecimal(getRedisValue(deviceMessageChillWaterMainReturnTemp)).setScale(2, BigDecimal.ROUND_HALF_UP);;
-            }
-            DeviceMessage deviceMessageChillWaterMainSupplyTemp = deviceEqIdParamMap.get(chillWaterMainSupplyTemp.getEqId() + "_" + chillWaterMainSupplyTemp.getParamName());
-            if (deviceMessageChillWaterMainSupplyTemp != null){
-                chillWaterMainSupplyTempValue = new BigDecimal(getRedisValue(deviceMessageChillWaterMainSupplyTemp)).setScale(2, BigDecimal.ROUND_HALF_UP);;
-            }
-            result = chillWaterMainReturnTempValue.subtract(chillWaterMainSupplyTempValue).abs();
-
-            result = chillWaterFlowValue.multiply(result).multiply(bd1).divide(bd2,BigDecimal.ROUND_HALF_UP).abs();
-
-            List<DeviceMessage> deviceMessagesList = deviceParamListMap.get("LZJS_coolP");
-            if (!CollectionUtils.isEmpty(deviceMessagesList)){
-                for (DeviceMessage deviceMessage : deviceMessagesList){
-                    deviceMessage.setValue(result.toString());
-                    deviceMessage.setUpdateTime(ConvertUtil.getNowDateTime("yyyyMMddHHmmss"));
-                    sendMessage(deviceMessage);
-                    logger.info("大商业-----------------------------（计算）冷站瞬时总供冷量数据: "+deviceMessage.getEqId()+"_"+deviceMessage.getParamId()+"值为："+result);
+        try {
+            if (coolP == null){
+                LyCalculateDto chillWaterFlow = lyCalculateDto
+                        .stream()
+                        .filter(dto -> dto.getParamName().equals("chillWaterFlow"))
+                        .findFirst()
+                        .orElse(null);
+                LyCalculateDto chillWaterMainReturnTemp = lyCalculateDto
+                        .stream()
+                        .filter(dto -> dto.getParamName().equals("chillWaterMainReturnTemp"))
+                        .findFirst()
+                        .orElse(null);;
+                LyCalculateDto chillWaterMainSupplyTemp = lyCalculateDto
+                        .stream()
+                        .filter(dto -> dto.getParamName().equals("chillWaterMainSupplyTemp"))
+                        .findFirst()
+                        .orElse(null);;
+                //子系统提供冷机上一小时供冷量，直接取值
+                //如果不存在进行运算  冷站瞬时总供冷量(KW)=冷冻水总管流量chillWaterFlow *（冷冻水回水总管温度chillWaterMainReturnTemp -冷冻水供水总管温度chillWaterMainSupplyTemp ）*4.2/3.6
+                BigDecimal chillWaterFlowValue = new BigDecimal("0.00");
+                BigDecimal chillWaterMainReturnTempValue = new BigDecimal("0.00");
+                BigDecimal chillWaterMainSupplyTempValue = new BigDecimal("0.00");
+                BigDecimal bd1 = new BigDecimal("4.2");
+                BigDecimal bd2 = new BigDecimal("3.6");
+                DeviceMessage deviceMessageChillWaterFlow = deviceEqIdParamMap.get(chillWaterFlow.getEqId() + "_" + chillWaterFlow.getParamName());
+                if (deviceMessageChillWaterFlow != null){
+                    chillWaterFlowValue = new BigDecimal(getRedisValue(deviceMessageChillWaterFlow)).setScale(2, BigDecimal.ROUND_HALF_UP);;
                 }
+                DeviceMessage deviceMessageChillWaterMainReturnTemp = deviceEqIdParamMap.get(chillWaterMainReturnTemp.getEqId() + "_" + chillWaterMainReturnTemp.getParamName());
+                if (deviceMessageChillWaterMainReturnTemp != null){
+                    chillWaterMainReturnTempValue = new BigDecimal(getRedisValue(deviceMessageChillWaterMainReturnTemp)).setScale(2, BigDecimal.ROUND_HALF_UP);;
+                }
+                DeviceMessage deviceMessageChillWaterMainSupplyTemp = deviceEqIdParamMap.get(chillWaterMainSupplyTemp.getEqId() + "_" + chillWaterMainSupplyTemp.getParamName());
+                if (deviceMessageChillWaterMainSupplyTemp != null){
+                    chillWaterMainSupplyTempValue = new BigDecimal(getRedisValue(deviceMessageChillWaterMainSupplyTemp)).setScale(2, BigDecimal.ROUND_HALF_UP);;
+                }
+                result = chillWaterMainReturnTempValue.subtract(chillWaterMainSupplyTempValue).abs();
+
+                result = chillWaterFlowValue.multiply(result).multiply(bd1).divide(bd2,BigDecimal.ROUND_HALF_UP).abs();
+
+                List<DeviceMessage> deviceMessagesList = deviceParamListMap.get("LZJS_coolP");
+                if (!CollectionUtils.isEmpty(deviceMessagesList)){
+                    for (DeviceMessage deviceMessage : deviceMessagesList){
+                        deviceMessage.setValue(result.toString());
+                        deviceMessage.setUpdateTime(ConvertUtil.getNowDateTime("yyyyMMddHHmmss"));
+                        sendMessage(deviceMessage);
+                        logger.info("大商业-----------------------------（计算后）冷站瞬时总供冷量数据: "+deviceMessage.getEqId()+"_"+deviceMessage.getParamId()+"值为："+result);
+                    }
+                }
+            }else {
+                DeviceMessage deviceMessageChillWaterFlow = deviceEqIdParamMap.get(coolP.getEqId() + "_" + coolP.getParamName());
+                if (deviceMessageChillWaterFlow != null){
+                    result = new BigDecimal(getRedisValue(deviceMessageChillWaterFlow)).setScale(2, BigDecimal.ROUND_HALF_UP);;
+                }
+                logger.info("大商业-----------------------------(子系统提供)冷站瞬时总供冷量数据: "+deviceMessageChillWaterFlow.getEqId()+"_"+deviceMessageChillWaterFlow.getParamId()+"值为："+result);
             }
-        }else {
-            DeviceMessage deviceMessageChillWaterFlow = deviceEqIdParamMap.get(coolP.getEqId() + "_" + coolP.getParamName());
-            if (deviceMessageChillWaterFlow != null){
-                result = new BigDecimal(getRedisValue(deviceMessageChillWaterFlow)).setScale(2, BigDecimal.ROUND_HALF_UP);;
-            }
-            logger.info("大商业-----------------------------(子系统提供)冷站瞬时总供冷量数据: "+deviceMessageChillWaterFlow.getEqId()+"_"+deviceMessageChillWaterFlow.getParamId()+"值为："+result);
+            return result.toString();
+        }catch (Exception e){
+            e.printStackTrace();
         }
         return result.toString();
     }
