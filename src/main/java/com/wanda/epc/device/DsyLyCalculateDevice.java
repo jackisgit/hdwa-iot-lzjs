@@ -17,7 +17,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import javax.annotation.PostConstruct;
 import java.math.BigDecimal;
-import java.sql.Wrapper;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -212,10 +211,11 @@ public class DsyLyCalculateDevice extends BaseDevice {
             DeviceMessage deviceMessage = deviceEqIdParamMap.get(elecConsumP.getEqId() + "_" + elecConsumP.getParamName());
             if (deviceMessage != null) {
                 BigDecimal bd = new BigDecimal(getRedisValue(deviceMessage)).setScale(2, BigDecimal.ROUND_HALF_UP);
+                logger.info("设备{}的有功功率为{}",deviceMessage.getEqId(),bd);
                 result = result.add(bd);
             }
         }
-        logger.info("大商业-----------------------------（计算）冷机准点有功功率的值"+result);
+        logger.info("大商业-----------------------------冷机准点有功功率计算后的值"+result);
         BigDecimal powerConsumption = new BigDecimal(coolingCapacityValue).setScale(2, BigDecimal.ROUND_HALF_UP);
         result = result.compareTo(BigDecimal.ZERO) == 0 ? result : powerConsumption.divide(result, BigDecimal.ROUND_HALF_UP);
         List<DeviceMessage> deviceMessagesList = deviceParamListMap.get("LZJS_cOP");
@@ -244,10 +244,11 @@ public class DsyLyCalculateDevice extends BaseDevice {
             DeviceMessage deviceMessage = deviceEqIdParamMap.get(elecConsumP.getEqId() + "_" + elecConsumP.getParamName());
             if (deviceMessage != null) {
                 BigDecimal bd = new BigDecimal(getRedisValue(deviceMessage)).setScale(2, BigDecimal.ROUND_HALF_UP);
+                logger.info("设备{}的有功功率为{}",deviceMessage.getEqId(),bd);
                 result = result.add(bd);
             }
         }
-        logger.info("大商业-----------------------------（计算）冷站的准点有功功率的值"+result);
+        logger.info("大商业-----------------------------冷站的准点有功功率计算后的值"+result);
         BigDecimal powerConsumption = new BigDecimal(coolingCapacityValue).setScale(2, BigDecimal.ROUND_HALF_UP);;
         result = result.compareTo(BigDecimal.ZERO) == 0? result :powerConsumption.divide(result,BigDecimal.ROUND_HALF_UP);
         List<DeviceMessage> deviceMessagesList = deviceParamListMap.get("LZJS_sysCOP");

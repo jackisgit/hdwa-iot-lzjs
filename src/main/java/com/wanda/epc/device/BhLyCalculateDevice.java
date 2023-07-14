@@ -214,6 +214,7 @@ public class BhLyCalculateDevice extends BaseDevice {
             DeviceMessage deviceMessage = deviceEqIdParamMap.get(elecConsumP.getEqId() + "_" + elecConsumP.getParamName());
             if (deviceMessage != null) {
                 BigDecimal bd = new BigDecimal(getRedisValue(deviceMessage)).setScale(2, BigDecimal.ROUND_HALF_UP);
+                logger.info("设备{}的有功功率为{}",deviceMessage.getEqId(),bd);
                 result = result.add(bd);
             }
         }
@@ -246,6 +247,7 @@ public class BhLyCalculateDevice extends BaseDevice {
             DeviceMessage deviceMessage = deviceEqIdParamMap.get(elecConsumP.getEqId() + "_" + elecConsumP.getParamName());
             if (deviceMessage != null) {
                 BigDecimal bd = new BigDecimal(getRedisValue(deviceMessage)).setScale(2, BigDecimal.ROUND_HALF_UP);
+                logger.info("设备{}的有功功率为{}",deviceMessage.getEqId(),bd);
                 result = result.add(bd);
             }
         }
