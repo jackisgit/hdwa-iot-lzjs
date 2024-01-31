@@ -1,5 +1,5 @@
 mqtt:
-  hostUrl: tcp://127.0.0.1:1893
+  hostUrl: tcp://127.0.0.1:1883
   username: admin
   password: wanda@1234
   client-id: IOT-EPC-Pj3506811020-lzjs
@@ -13,7 +13,7 @@ mqtt:
 
 epc:
   gatewayId: LZJS
-  gcId: 3506811020
+  gcId: 3310020020
   subsystem:
   threadNum: 1
 
