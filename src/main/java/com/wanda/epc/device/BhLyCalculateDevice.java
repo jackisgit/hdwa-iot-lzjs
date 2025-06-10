@@ -166,7 +166,7 @@ public class BhLyCalculateDevice extends BaseDevice {
                 logger.info("【百货】(子系统提供)冷站瞬时总供冷量数据: "+deviceMessageChillWaterFlow.getEqId()+"_"+deviceMessageChillWaterFlow.getParamId()+"值为："+result);
             }
         }catch (Exception e){
-            logger.info("【百货】冷站瞬时总供冷量数据获取失败,请检查计算公式或redis,{}", e.getMessage());
+            logger.error("【百货】冷站瞬时总供冷量数据获取失败,请检查计算公式或redis", e);
         }
         return result.toString();
     }
